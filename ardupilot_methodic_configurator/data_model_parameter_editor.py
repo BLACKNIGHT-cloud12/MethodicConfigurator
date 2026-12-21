@@ -2899,6 +2899,14 @@ class ParameterEditor:  # pylint: disable=too-many-public-methods, too-many-inst
     def get_vehicle_directory(self) -> str:
         return self._local_filesystem.vehicle_dir
 
+    def loaded_step_paths(self) -> tuple[Path, ...]:
+        """Snapshot cached steps without doing filesystem work on the UI thread."""
+        names = set(self.parameter_files())
+        if self.current_file:
+            names.add(self.current_file)
+        directory = Path(self.get_vehicle_directory())
+        return tuple(directory / name for name in names)
+
     def parameter_files(self) -> list[str]:
         return list(self._local_filesystem.file_parameters.keys())
 
